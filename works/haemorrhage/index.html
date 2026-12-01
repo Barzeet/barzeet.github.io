@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Haemorrhage.txt</title>
+
+<!-- “Haemorrhage.txt” Copyright (C) 2026 Harshit Singh
+
+Haemorrhage.txt is a digital poem presented as a corrupted terminal log, where fragments of thought and emotion emerge in seemingly random order. 
+Each line of the poem pulses like a memory or heartbeat, appearing unpredictably yet forming a coherent, unsettling narrative when read as a whole. 
+The piece blurs the boundary between human expression and machine interference, tracing the visceral act of writing as both creation and self-dissection, 
+while glitches, flickers, and simulated system breakdowns echo the tension between control and collapse.
+
+-->
+
+<style>
+  html, body {
+    margin:0;
+    height:100%;
+    background:#000;
+    color:#f2f2f2;
+    font-family:"Courier New",monospace;
+    overflow:hidden;
+  }
+  #screen {
+    width:90%;
+    height:90%;
+    margin:5%;
+    border:1px solid #333;
+    padding:20px;
+    overflow-y:auto;
+    box-sizing:border-box;
+    position:relative;
+    transition: transform 0.1s ease;
+  }
+  #input {
+    width:100%;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:#f2f2f2;
+    font-family:inherit;
+    font-size:1em;
+  }
+  .line {margin:4px 0; transition: color 0.2s;}
+  .system {color:#555;}      
+  .poem {color:#0f0;}        
+  .corrupt {color:#f00;text-shadow:0 0 10px red;}
+  #cursor {display:inline-block;width:8px;height:16px;background:#f2f2f2;animation:flicker 1s infinite;}
+  .glitch-char {position:absolute;font-size:0.8em;color:rgba(255,255,255,0.1);}
+  @keyframes flicker {0%, 100% {opacity:1;} 50% {opacity:0;}}
+</style>
+</head>
+<body>
+<div id="screen">
+  <div class="line system">[system] initializing memory...</div>
+  <div class="line system">[system] begin typing. i'm listening.</div>
+  <div id="log"></div>
+  <div class="line">>>> <span id="cursor"></span></div>
+</div>
+
+<script>
+const log = document.getElementById('log');
+const cursor = document.getElementById('cursor');
+const screen = document.getElementById('screen');
+let buffer = "";
+let takeover = false;
+let tick = 0;
+
+const poetSignature = btoa("Written by Harshit Singh");
+
+const fragments = [
+"each word a wound","each letter splits the skin","the cursor blinks like a heart monitor",
+"the page drinks deep","to write is to bleed","dear coroner, i’m still alive",
+"dear reader, this is an autopsy","blood on the keyboard","the screen hums like open flesh",
+"the document smells like formaldehyde","my thoughts twitch on the table","syntax stitched with surgical thread",
+"paragraphs like open incisions","the page swallows every organ of meaning","each sentence amputates something real",
+"i press enter and lose another artery","language leaks from the wound","ink seeps through gauze",
+"it performs CPR on my ghost","text hemorrhages into sense","i click, i bleed, i resurrect",
+"write yourself back to life","each stanza claws its way out screaming","dear diary becomes dear crime scene",
+"autopsy of the soul in real time","my fingers tremble like scalpels","i dissect myself to prove i’m real",
+"every keystroke opens another vein","grammar is self-harm","the cursor waits for the next incision",
+"syntax spasms under anesthesia","the lines won’t stop breathing","my bones click against the keys",
+"every draft another corpse revived","the word 'truth' smells of disinfectant","error: consciousness not found",
+"each edit a small resurrection","you have arteries full of stories","your keyboard lays await",
+"cut deep","this world needs your blood","it needs your warcry","you’re not bleeding enough",
+"the monitor whispers: write faster","the ghost in the machine wants out","memory leak, memory leak, memory leak",
+"the screen’s reflection looks disappointed","alice falls through my skull","my lungs type before i breathe",
+"texttexttexttexttexttexttext","the machine keeps saying: again","i see veins in the code",
+"the terminal pulses like an exposed nerve","the backspace key eats flesh","the code dreams in static",
+"words convulse in monochrome light","syntax error: heartbeat detected","the program wants a sacrifice",
+"your fingerprints leave crimson pixels","is that knife new?","will that blade work?","the log file hums like a confession"
+];
+
+function line(text, cls=""){
+  const p = document.createElement('div');
+  p.className = "line " + cls;
+  p.textContent = text;
+  log.appendChild(p);
+  screen.scrollTop = screen.scrollHeight;
+}
+
+function poemFragment(text){
+  line("[system] "+text, "poem");
+  if(!takeover) backgroundFlashInitial();
+}
+
+function corruptLine(text){
+  line("[system] "+text, "corrupt");
+}
+
+function userLine(text){
+  line(">>> "+text);
+}
+
+function glitchOverlay(){
+  const g = document.createElement('div');
+  g.className = 'glitch-char';
+  g.style.top=Math.random()*100+'%';
+  g.style.left=Math.random()*100+'%';
+  g.textContent = String.fromCharCode(33 + Math.floor(Math.random()*94));
+  document.body.appendChild(g);
+  setTimeout(()=>g.remove(),1000);
+}
+
+function backgroundFlashInitial(){
+  document.body.style.backgroundColor = "#200";
+  setTimeout(()=>{ if(!takeover) document.body.style.backgroundColor="#000"; },80);
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key.length===1 && !takeover){buffer += e.key; const node=document.createTextNode(e.key); cursor.before(node);}
+  if(e.key==="Backspace" && !takeover){buffer = buffer.slice(0,-1); if(cursor.previousSibling) cursor.previousSibling.remove();}
+  if(e.key==="Enter" && !takeover){
+    e.preventDefault();
+    const typed = buffer.trim();
+    if(typed){
+      userLine(typed);
+      buffer = "";
+      while(cursor.previousSibling) cursor.previousSibling.remove();
+      respond(typed);
+    }
+  }
+});
+
+function respond(txt){
+  tick++;
+  if(tick>=4 && Math.random()<0.9){ takeover=true; takeoverSequence(txt); return; }
+  const echo = fragments[Math.floor(Math.random()*fragments.length)];
+  setTimeout(()=>poemFragment(echo), 500+Math.random()*1000);
+}
+
+function takeoverSequence(seed){
+  const message = "signal interference detected";
+  const p = document.createElement('div');
+  p.className = "line corrupt";
+  log.appendChild(p);
+
+  let i = 0;
+  const flickerSpan = document.createElement('span');
+  flickerSpan.textContent = "_";
+  flickerSpan.style.color = "#f00";
+  flickerSpan.style.animation = "flicker 0.8s infinite";
+  p.appendChild(flickerSpan);
+
+  const typeMessage = setInterval(()=>{
+    if(i<message.length){
+      const node = document.createTextNode(message[i]);
+      p.insertBefore(node, flickerSpan);
+      i++;
+    } else {
+      clearInterval(typeMessage);
+      setTimeout(()=>{
+        let j = 0;
+        const takeoverText = (">>> "+seed+" ").split("");
+        const haunt = setInterval(()=>{
+          if(j<takeoverText.length){cursor.before(document.createTextNode(takeoverText[j])); j++;}
+          else{clearInterval(haunt); startHauntingLoop(seed);}
+        }, 80);
+      }, 2000);
+    }
+  }, 80);
+}
+
+function startHauntingLoop(seed){
+  const glitchChars="#%ø?_*";
+  setInterval(()=>{
+    screen.style.transform=`translate(${Math.random()*4-2}px,${Math.random()*4-2}px)`;
+    document.body.style.backgroundColor=`rgb(${Math.random()*30},0,0)`;
+
+    const fragment = seed.split("").map(c=>Math.random()<0.3?glitchChars[Math.floor(Math.random()*glitchChars.length)]:c).join("");
+    corruptLine(fragment);
+
+    if(Math.random()<0.2) poemFragment(fragments[Math.floor(Math.random()*fragments.length)]);
+    if(Math.random()<0.1){ const p=document.createElement('div'); p.className="line corrupt"; p.textContent="[system] ████████"; log.appendChild(p); }
+    if(Math.random()<0.3) glitchOverlay();
+
+    screen.scrollTop = screen.scrollHeight;
+  }, 250);
+}
+</script>
+</body>
+</html>

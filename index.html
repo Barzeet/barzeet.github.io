@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harshit Singh</title>
+<meta name="description" content="Harshit Singh: games, electronic poetry and digital humanities. Research, e-poems, games and CV.">
+<meta property="og:title" content="Harshit Singh">
+<meta property="og:description" content="Games, electronic poetry and digital humanities.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Ctext x='32' y='47' font-family='Times New Roman,serif' font-size='48' text-anchor='middle' fill='%23111'%3Eh%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE   a quiet literary-journal landing page, personal and unhurried
+   IDEA    an issue of an online journal (after the html review): each work is a white square you turn to
+   PICTURE a ring of white squares turning around the visitor, the front work's world filling the screen behind it
+   COLOUR  white paper and black ink; every work brings its own full-bleed backdrop, light or dark
+   TYPE    Times New Roman throughout, with Tinos (its metric twin) where Times is missing
+   LAYOUT  nav top-left, name top-right; ring centred; caption bottom-left, turn controls bottom-right; pages are one calm column */
+:root{color-scheme:light;--ink:#111;--soft:#666;--rule:#dcdbd6;--paper:#fff;--ground:#f3f2ee;--f:"Times New Roman",Tinos,Times,serif;--s:260px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.55 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+img{max-width:100%;display:block}
+
+/* header */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;pointer-events:none;color:var(--ink);transition:color .6s}
+.top a,.top button{pointer-events:auto}
+.nav{position:absolute;top:clamp(14px,2.6vw,30px);left:max(4vw,16px);display:flex;gap:22px;font-size:19px}
+.nav a{text-decoration:none;padding:8px 0;border-bottom:1px solid transparent}
+.nav a:hover,.nav a[aria-current=page]{border-bottom-color:currentColor}
+.mast{position:absolute;top:clamp(10px,2vw,24px);right:max(4vw,16px);text-align:right;text-decoration:none}
+.mast b{display:block;font-weight:400;font-size:clamp(40px,6.4vw,84px);line-height:1;letter-spacing:-.015em}
+.mast span{display:block;font-size:clamp(15px,1.45vw,20px);margin-top:.3em}
+body[data-tone=dark].home .top{color:#f4f1ea}
+
+/* backdrop */
+.bg{position:fixed;inset:0;z-index:0;transition:opacity .4s}
+.bgl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .8s ease;overflow:hidden}
+.bgl.on{opacity:1}
+.veil{position:absolute;inset:0;background:linear-gradient(var(--v) 0,transparent 26%,transparent 70%,var(--v) 100%);transition:background .6s;--v:rgba(255,255,255,.88)}
+body[data-tone=dark] .veil{--v:rgba(0,0,0,.78)}
+.bgl.eyes{background-color:#ecebe6;background-size:84px 52px;background-repeat:repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 52'%3E%3Cpath d='M14 26Q42 6 70 26Q42 46 14 26Z' fill='none' stroke='%23b4b4b0' stroke-width='1.1'/%3E%3Ccircle cx='42' cy='26' r='6.5' fill='%23c2c2be'/%3E%3C/svg%3E")}
+.words{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));grid-auto-rows:66px;align-items:center;justify-items:center;color:#a3a7ab;font-size:18px;background:#fff}
+.words i{display:block;width:30px;height:30px;background:#dfe6f1}
+
+/* ring */
+.stage{position:fixed;inset:0;z-index:5;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:opacity .35s}
+.stage.drag{cursor:grabbing}
+.ring{position:absolute;left:50%;top:60%;width:0;height:0}
+.card{position:absolute;overflow:hidden;left:calc(var(--s) / -2);top:calc(var(--s) / -2);width:var(--s);height:var(--s);padding:10px 10px 0;border:0;background:var(--paper);display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08),0 14px 30px -18px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+.card .th{display:block;overflow:hidden;background:#ecebe6;position:relative}
+.card .th img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.card .lb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 2px 9px;font-size:clamp(14px,1.1vw,16px);line-height:1.2}
+.card .tt{font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .kd{color:var(--soft);white-space:nowrap;font-size:.88em}
+.card::after{content:'';position:absolute;inset:0;background:var(--fogc);opacity:var(--fog,0);pointer-events:none}
+body{--fogc:#f3f2ee}
+body[data-tone=dark]{--fogc:#0b0b0b}
+.card.front{box-shadow:0 1px 2px rgba(0,0,0,.1),0 22px 40px -20px rgba(0,0,0,.55)}
+.ty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:12% 10% 9%;background:#f1efe9}
+.ty i{font-size:calc(var(--s) * .1);line-height:1.08}
+.ty small{font-size:calc(var(--s) * .052);color:var(--soft)}
+.eye{width:100%;height:100%}
+.eye .ball{transform-box:view-box;transform-origin:50% 50%;animation:blink 6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.06)}}
+
+/* caption + controls */
+.cap{position:fixed;left:max(4vw,16px);bottom:clamp(16px,3vw,34px);z-index:10;max-width:min(58vw,560px);transition:color .6s,opacity .35s}
+.cap b{display:block;font-weight:400;font-style:italic;font-size:clamp(26px,3.2vw,42px);line-height:1.05;letter-spacing:-.01em}
+.cap span{display:block;margin-top:6px;font-size:17px}
+.ctl{position:fixed;right:max(4vw,16px);bottom:clamp(12px,3vw,30px);z-index:10;display:flex;align-items:center;gap:6px;transition:color .6s,opacity .35s}
+.ctl p{margin:0 8px 0 0;font-size:16px}
+.ctl button{width:44px;height:44px;border:1px solid currentColor;border-radius:50%;background:transparent;cursor:pointer;font-size:22px;line-height:1}
+.ctl button:hover{background:rgba(127,127,127,.15)}
+body[data-tone=dark].home .cap,body[data-tone=dark].home .ctl{color:#f4f1ea}
+
+/* views */
+body:not(.home) .stage,body:not(.home) .cap,body:not(.home) .ctl,body:not(.home) .bg{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.page{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--paper);padding:clamp(130px,15vw,190px) max(4vw,16px) 56px;display:none}
+.page.on{display:block;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.col{max-width:1000px;margin:0 auto}
+.page h2{font-weight:400;font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.015em;margin:0 0 22px}
+.page h3{font-weight:400;font-style:italic;font-size:24px;margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--rule)}
+.page p{margin:0 0 14px;max-width:66ch}
+.about{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.about img{width:100%;height:auto;filter:saturate(.92)}
+.about figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+.quiet{color:var(--soft)}
+.contact{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 32px;margin:28px 0 0;font-size:19px;max-width:720px}
+.contact dt{color:var(--soft)}
+.contact dd{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;overflow-wrap:anywhere}
+.copy{border:1px solid var(--rule);background:#fff;border-radius:3px;padding:6px 12px;cursor:pointer;font-size:15px;min-height:36px}
+.copy:hover{border-color:var(--ink)}
+.cvh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 24px}
+.btn{display:inline-block;border:1px solid var(--ink);padding:10px 18px;text-decoration:none;font-size:17px}
+.btn:hover{background:var(--ink);color:#fff}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 28px;margin:0 0 14px}
+.row .yr{white-space:nowrap;color:var(--soft);text-align:right}
+.row .d{grid-column:1/-1;color:var(--soft);font-size:16px}
+.foot{margin-top:56px;padding-top:14px;border-top:1px solid var(--rule);font-size:15px;color:var(--soft)}
+
+/* panel */
+.scrim{position:fixed;inset:0;z-index:28;background:rgba(10,10,10,.28);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.scrim.on{opacity:1;visibility:visible;transition:opacity .35s}
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(640px,100%);background:var(--paper);overflow:auto;transform:translateX(104%);transition:transform .5s cubic-bezier(.2,.75,.2,1);box-shadow:-1px 0 0 var(--rule);overscroll-behavior:contain}
+.panel.on{transform:none}
+.pin{padding:0 clamp(20px,4vw,44px) 48px}
+.pbar{position:sticky;top:0;background:var(--paper);display:flex;justify-content:space-between;align-items:center;padding:14px 0;margin-bottom:10px;border-bottom:1px solid var(--rule);z-index:1}
+.pbar span{color:var(--soft);font-size:15px}
+.x{border:0;background:none;cursor:pointer;font-size:17px;min-height:44px;padding:0 0 0 12px;text-decoration:underline;text-underline-offset:.18em}
+.panel h2{font-weight:400;font-style:italic;font-size:clamp(32px,4.6vw,46px);line-height:1.05;letter-spacing:-.015em;margin:18px 0 8px;text-wrap:balance}
+.meta{color:var(--soft);margin:0 0 22px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 8px;padding-bottom:6px}
+.gal img{flex:0 0 100%;width:100%;height:auto;scroll-snap-align:start;background:#eee}
+.gal.many img{flex-basis:86%}
+.gcap{font-size:14px;color:var(--soft);margin:0 0 22px}
+.panel p{margin:0 0 14px}
+.go{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
+.go a{font-size:19px}
+.note{margin-top:26px;padding-top:12px;border-top:1px solid var(--rule);font-size:15px;color:var(--soft)}
+.pv{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:14px;border-top:1px solid var(--rule)}
+.pv button{border:0;background:none;cursor:pointer;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:.18em;font-size:16px;text-align:left}
+.pv button:last-child{text-align:right}
+
+@media (max-width:600px){
+  body{font-size:16px}
+  .mast b{font-size:40px}
+  .mast span{font-size:14px}
+  .nav{top:auto;left:auto;right:16px;top:86px;gap:16px;font-size:17px}
+  .cap{max-width:calc(100vw - 150px)}
+  .cap span{font-size:15px}
+  .ctl p{display:none}
+  .about{grid-template-columns:minmax(0,1fr)}
+  .about figure{max-width:240px}
+  .contact{grid-template-columns:minmax(0,1fr);gap:2px}
+  .contact dd{margin-bottom:14px}
+  .page{padding-top:150px}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .row .yr{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body class="home" data-tone="light">
+
+<header class="top">
+  <nav class="nav" aria-label="Sections">
+    <a href="#home" data-v="home">home</a>
+    <a href="#about" data-v="about">about</a>
+    <a href="#contact" data-v="contact">contact</a>
+    <a href="#cv" data-v="cv">cv</a>
+  </nav>
+  <a class="mast" href="#home"><b>harshit singh</b><span>games, e-poetry &amp; digital humanities</span></a>
+</header>
+
+<div class="bg" aria-hidden="true"><div class="bgl"></div><div class="bgl"></div><div class="veil"></div></div>
+
+<main id="home">
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Harshit Singh: selected work</h1>
+  <div class="stage" id="stage"><div class="ring" id="ring"></div></div>
+  <div class="cap" id="cap" aria-live="polite"><b id="capT">Prem ra Duha</b><span id="capK">video game, in progress</span></div>
+  <div class="ctl">
+    <p>scroll to turn, click to open</p>
+    <button id="prev" aria-label="Previous work">&#8249;</button>
+    <button id="next" aria-label="Next work">&#8250;</button>
+  </div>
+  <noscript>
+    <div class="page on" style="z-index:9"><div class="col"><h2>Selected work</h2>
+      <p><a href="https://taperzine.org/17/azadi.html">azadi</a>, e-poem, Taper #17 (2026)</p>
+      <p><a href="https://remediatelitmag.xyz/issue5/">Patch Notes by an e-Indian</a>, e-poem, Re:Mediate issue 5 (2026)</p>
+      <p><a href="https://taper.badquar.to/15/eyes.html">Eyes</a>, e-poem, Taper #15 (2026)</p>
+      <p><a href="works/haemorrhage/">Haemorrhage.txt</a>, e-poem (2026)</p>
+      <p><a href="https://actaludologica.com/?p=2970">Narrative trust in choice-based games</a>, Acta Ludologica 9 (1), 2026</p>
+      <p><a href="cv/Harshit_Singh_CV.pdf">CV (PDF)</a></p></div></div>
+  </noscript>
+</main>
+
+<section class="page" id="v-about" aria-labelledby="h-about">
+  <div class="col about">
+    <figure style="margin:0"><img src="img/portrait.jpg" alt="Harshit Singh in a pink kurta against red damask wallpaper" width="548" height="622" loading="lazy"></figure>
+    <div>
+      <h2 id="h-about">About</h2>
+      <p>I’m Harshit Singh (he/him), a researcher and e-poet working on games, electronic literature and digital culture. I am completing an MSc in Digital Humanities at the Indian Institute of Technology Jodhpur, after an MA in English at Jadavpur University and a BA (Honours) in English at the University of Delhi.</p>
+      <p>My research looks at how queer players in South Asia make room for themselves in games that were not built with them in mind, especially role-playing games and persistent online worlds, and reads that play through postcolonial and queer theory. My article on narrative trust in choice-based games appeared in <i>Acta Ludologica</i> in 2026.</p>
+      <p>Alongside the research, I make things: electronic poems about surveillance, data and the body, published in <i>Taper</i> and <i>Re:Mediate</i>; a game drawn from the Rajasthani ballad of Dhola and Maru; and an alternate reality game about the paperwork behind a data centre. In 2026 I trained at the Digital Humanities Summer Institute in Montréal and the Digital Humanities at Oxford Summer School.</p>
+      <p class="quiet">Research interests: game studies, e-poetry, new media, literary theory, digital cultures and narratology.</p>
+      <p><a href="#contact">Get in touch</a> or <a href="#cv">read the CV</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="v-contact" aria-labelledby="h-contact">
+  <div class="col">
+    <h2 id="h-contact">Contact</h2>
+    <p>Email is the best way to reach me. I’m always glad to hear from people working on games, electronic literature or digital humanities, especially in South Asia.</p>
+    <dl class="contact">
+      <dt>Email</dt>
+      <dd><a href="mailto:harshit.singh5361@gmail.com">harshit.singh5361@gmail.com</a><button class="copy" data-c="harshit.singh5361@gmail.com">copy</button></dd>
+      <dt>Institutional</dt>
+      <dd><a href="mailto:m25id1004@iitj.ac.in">m25id1004@iitj.ac.in</a><span class="quiet">IIT Jodhpur</span></dd>
+      <dt>Based in</dt>
+      <dd>New Delhi, India</dd>
+      <dt>CV</dt>
+      <dd><a href="cv/Harshit_Singh_CV.pdf">Download (PDF)</a></dd>
+    </dl>
+  </div>
+</section>
+
+<section class="page" id="v-cv" aria-labelledby="h-cv">
+  <div class="col" style="max-width:860px">
+    <div class="cvh"><h2 id="h-cv" style="margin:0">CV</h2><a class="btn" href="cv/Harshit_Singh_CV.pdf">Full CV (PDF)</a></div>
+
+    <h3>Education</h3>
+    <div class="row"><span>MSc Digital Humanities, Indian Institute of Technology Jodhpur</span><span class="yr">2025–2027</span><span class="d">CGPA 9.3/10. Coursework includes Machine Learning for Digital Humanities, Sociology of Digital Cultures and Introduction to AR/VR.</span></div>
+    <div class="row"><span>MA English, Jadavpur University</span><span class="yr">2022–2024</span><span class="d">First Class, CGPA 9.3/10. Dissertation: <i>Writing Realities, Living Narratives: Alternate, Augmented, and Fabricated Realities from User to Industry</i>.</span></div>
+    <div class="row"><span>BA (Honours) English, University of Delhi</span><span class="yr">2019–2022</span><span class="d">Ranked 3rd of 90.</span></div>
+
+    <h3>Research publication</h3>
+    <div class="row"><span><a href="https://actaludologica.com/?p=2970">Narrative trust in choice-based games: rethinking emotional immersion through Twine and AAA dialogue trees</a></span><span class="yr">2026</span><span class="d"><i>Acta Ludologica</i> 9 (1), pp. 38–50.</span></div>
+
+    <h3>Creative publications</h3>
+    <div class="row"><span><a href="https://taperzine.org/17/azadi.html"><i>azadi</i></a>, electronic poem</span><span class="yr">2026</span><span class="d"><i>Taper</i> #17: Prime.</span></div>
+    <div class="row"><span><a href="https://taper.badquar.to/15/eyes.html"><i>Eyes</i></a>, electronic poem</span><span class="yr">2026</span><span class="d"><i>Taper</i> #15.</span></div>
+    <div class="row"><span><a href="https://remediatelitmag.xyz/issue5/"><i>Patch Notes</i></a>, electronic poem</span><span class="yr">2026</span><span class="d"><i>Re:Mediate</i>, issue 5.</span></div>
+
+    <h3>Advanced training</h3>
+    <div class="row"><span>Digital Humanities at Oxford Summer School, University of Oxford</span><span class="yr">August 2026</span><span class="d">Strand: Humanities Data.</span></div>
+    <div class="row"><span>Digital Humanities Summer Institute, Université de Montréal</span><span class="yr">June 2026</span><span class="d">Multimodal Rhetoric, Digital Writing.</span></div>
+    <div class="row"><span>Film Studies and Filmmaking, Banaras Hindu University</span><span class="yr">August 2025</span></div>
+
+    <h3>Experience</h3>
+    <div class="row"><span>Tutor and Academic Consultant, Metamorphosis Co.</span><span class="yr">2022–2025</span><span class="d">Taught research writing across behavioural economics, public policy, environmental science and AI.</span></div>
+    <div class="row"><span>Project Head, Connecting Dreams Foundation</span><span class="yr">2019–2021</span><span class="d">Led a social enterprise bringing transgender people into education and employment.</span></div>
+
+    <h3>Honours</h3>
+    <p>UGC NET, qualified for Assistant Professor in English (2023). GATE Humanities and Social Sciences, English, All India Rank 68 (2024). First rank, Jadavpur University MA English entrance examination (2022).</p>
+
+    <h3>Skills</h3>
+    <p>Python, C#, C++, JavaScript, HTML; pandas, spaCy, scikit-learn, NetworkX, Gephi, Voyant, MAXQDA, Twine, Unity. English, Hindi and French (fluent); Bengali (proficient); Spanish, Sanskrit, Latin and Ancient Greek (basic).</p>
+    <p class="foot">© 2026 Harshit Singh</p>
+  </div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-hidden="true" aria-labelledby="pT" tabindex="-1">
+  <div class="pin">
+    <div class="pbar"><span id="pK"></span><button class="x" id="close">close</button></div>
+    <h2 id="pT"></h2>
+    <p class="meta" id="pM"></p>
+    <div id="pG"></div>
+    <div id="pB"></div>
+    <ul class="go" id="pL"></ul>
+    <div class="pv"><button id="pPrev"></button><button id="pNext"></button></div>
+  </div>
+</aside>
+
+<script>
+{
+const EYE = '<svg class="eye" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#ecebe6"/><g class="ball"><path d="M18 100Q100 28 182 100Q100 172 18 100Z" fill="#fff" stroke="#111" stroke-width="3"/><clipPath id="ec"><path d="M18 100Q100 28 182 100Q100 172 18 100Z"/></clipPath><g clip-path="url(#ec)"><g class="iris"><circle cx="100" cy="100" r="31" fill="none" stroke="#111" stroke-width="3"/><circle cx="100" cy="100" r="14" fill="#111"/><circle cx="106" cy="94" r="4" fill="#fff"/></g></g></g></svg>';
+
+const W = [
+ {id:'prem-ra-duha', t:'Prem ra Duha', k:'video game', st:'in progress', y:'2026', tone:'light',
+  card:'img/prem_card.jpg', bg:'img/prem_bg.jpg',
+  meta:'Video game, in development, 2026',
+  gal:[['img/prem_1.jpg','Narvar palace hall: “My lord! What a beautiful feather I found in the garden.”'],['img/prem_2.jpg','The fallen crane and the peacock in Dhola’s garden'],['img/prem_4.jpg','Maru writes to Dhola on the feathers of a Saras crane'],['img/prem_3.jpg','Recovering a feather: “Yet the writing upon it feels unfinished…”'],['img/prem_5.jpg','The palace garden hub']],
+  body:['A narrative game based on Kallol’s <i>Dhola Maru ra Duha</i>, the Rajasthani ballad of two lovers married as children and parted by distance and forgetting. Maru writes her longing on four feathers of a Saras crane and sends it across the Thar to Narvar, but Dhola’s second wife, Malwani, has the bird shot down.',
+        'You play first as the crane, dodging arrows across a sky painted like a manuscript panorama, and then as Dhola, who finds the fallen bird in his garden and has to recover the scattered feathers from the zenana garden, the minister’s courtyard and a saint’s shrine before he can read what he has forgotten. The art draws on Marwari and Jodhpur miniature painting and the movement of Kathputli puppetry, and the score is planned around Langa and Manganiyar folk song.']},
+ {id:'azadi', t:'azadi', k:'e-poem', y:'2026', tone:'light',
+  card:'img/azadi_card.jpg', bg:'img/azadi_bg.jpg',
+  meta:'Electronic poem, <i>Taper</i> #17: Prime, Fall 2026',
+  gal:[['img/azadi_bg.jpg','The swarm, after the twenty-first crushing']],
+  body:['A screen of cockroaches, each carrying a prime age between sixteen and thirty, and one instruction: <i>crush them</i>. The crushed stay where they fell and are counted. At the twenty-first, the living swarm gathers into a single word, <i>azadi</i>, freedom. Every roach struck from the word is replaced, so it never comes apart.',
+        'Written for <i>Taper</i>’s Prime issue, in under two kilobytes of code, after the Cockroach Janta Party: the 2026 youth movement against exam paper leaks and unemployment that took its name from an insult.'],
+  links:[['Play it in Taper #17','https://taperzine.org/17/azadi.html']]},
+ {id:'patch-notes', t:'Patch Notes', full:'Patch Notes by an e-Indian', k:'e-poem', y:'2026', tone:'dark',
+  card:'img/patch_card.jpg', bg:'img/patch_bg.jpg', bgc:'#0e0000',
+  meta:'Electronic poem, <i>Re:Mediate</i> issue 5, 2026',
+  body:['A timed, generative text environment about biometric failure, infrastructural control and data misrecognition. Its speaker was “not born in a myth” but “assembled in a queue”, and the page types out their record at its own pace, glitching as it goes.',
+        'Try to hurry it and it answers back: “You’re a visitor. Act like it.” Move the cursor and stray words come loose from the record.'],
+  links:[['Read it in Re:Mediate, issue 5','https://remediatelitmag.xyz/issue5/']]},
+ {id:'eyes', t:'Eyes', k:'e-poem', y:'2026', tone:'light', thumb:'eye', cls:'eyes',
+  meta:'Electronic poem, <i>Taper</i> #15, 2026',
+  body:['An interactive poem about digital surveillance, the algorithmic gaze and how quietly a violation of privacy becomes normal.',
+        'The eye on the card is a small homage. It has been following your cursor the whole time.'],
+  links:[['Read it in Taper #15','https://taper.badquar.to/15/eyes.html']]},
+ {id:'narrative-trust', t:'Narrative Trust in Choice-Based Games', k:'article', y:'2026', tone:'light', thumb:'type', cls:'words',
+  meta:'Article, <i>Acta Ludologica</i> 9 (1), 2026, pp. 38–50',
+  full:'Narrative Trust in Choice-Based Games: Rethinking Emotional Immersion Through Twine and AAA Dialogue Trees',
+  body:['What makes a player trust a branching story? The article argues that narrative trust, a belief not only in characters and outcomes but in the system that shapes them, comes less from the number of endings or the complexity of the branching than from whether the system registers the player’s intention with coherence and weight.',
+        'Reading Twine works alongside the dialogue trees of AAA games, it shows trust collapsing when a system answers with silence, flattening or didactic funnelling, and how even a refusal can feel like recognition when the system seems to listen.'],
+  links:[['Read the article (PDF)','https://actaludologica.com/wp-content/uploads/2026/06/AL_2026-9-1_Study-3_Singh.pdf'],['Article page at Acta Ludologica','https://actaludologica.com/?p=2970']]},
+ {id:'comics', t:'Authorial Cognition in Comics', k:'machine learning', y:'2026', tone:'light',
+  card:'img/ml_card.jpg', bg:'img/ml_bg.jpg',
+  full:'Authorial Cognition in Comics: A Self-Supervised Study of Visual Authorship Attribution in South and Southeast Asian Graphic Literature',
+  meta:'Course project with Sachin Kumar, Machine Learning for Digital Humanities, IIT Jodhpur, 2026',
+  body:['Can a machine tell who drew a comic panel just from how it looks? We encoded about fifty thousand panels from twenty-four graphic novels by eleven artists with CLIP and analysed them without ever giving the model an author label. Each artist’s visual fingerprint turned out to be measurable, and it holds across their different books.'],
+  note:'Unpublished course project.'},
+ {id:'npc-dialogue', t:'Dialogues and Player-Immersion', k:'narratology', y:'2025', tone:'light',
+  card:'img/npc_card.jpg', bg:'img/npc_bg.jpg',
+  full:'Dialogues and Player-Immersion: Sentiment and Network Analysis of NPC Interactions in Choice-Based Roleplaying Games',
+  meta:'Course project, Foundations of Digital Humanities, 2025',
+  body:['Computational narratology that reads dialogue trees as networks. Using the scripts of <i>The Last of Us</i>, <i>Skyrim</i> and <i>The Witcher 3</i>, it maps how often non-player characters speak, with what sentiment and where they sit in the branching, and argues that NPCs with frequent, branch-rich dialogue come to hold a kind of narrative authority.'],
+  note:'Unpublished course project.'},
+ {id:'rangoli', t:'Rangoli', k:'virtual space', y:'2026', tone:'light',
+  card:'img/rangoli_card.jpg', bg:'img/rangoli_bg.jpg',
+  meta:'Unity environment, Introduction to AR/VR, IIT Jodhpur, 2026',
+  gal:[['img/rangoli_3.jpg','The courtyard'],['img/rangoli_1.jpg','Choosing a powder at the stand'],['img/rangoli_2.jpg','Drawing, seen from above']],
+  body:['A small desktop piece in which you walk around a North Indian home courtyard, pick a powder from five brass bowls (vermilion, turmeric, indigo, leaf green and white) and draw your own rangoli on a square of smoothed earth.',
+        'There are no idols or shrines in the courtyard, so that rangoli stays what it is in most homes: an everyday practice. The scene is built in Unity and laid out by a C# script.']},
+ {id:'haemorrhage', t:'Haemorrhage.txt', k:'e-poem', y:'2026', tone:'dark',
+  card:'img/haem_card.jpg', bg:'img/haem_bg.jpg', bgc:'#000',
+  meta:'Electronic poem, 2026, hosted on this site',
+  body:['A digital poem presented as a corrupted terminal log. You type, and the system answers in fragments that pulse like a memory or a heartbeat (“to write is to bleed”) until signal interference takes over the screen.',
+        'It treats writing as both creation and self-dissection, with glitches and simulated breakdowns standing in for the pull between control and collapse. Best read on a computer, with a keyboard.'],
+  links:[['Open the poem','works/haemorrhage/']]},
+ {id:'aurelia-kestrel', t:'Aurelia / Kestrel', k:'ARG', st:'in progress', y:'2026', tone:'light',
+  card:'img/aurelia_card.jpg', bg:'img/aurelia_bg.jpg',
+  meta:'Alternate reality game, master’s thesis project, IIT Jodhpur, in progress',
+  gal:[['img/aurelia_full.jpg','Aurelia Infrastructure’s public website, a design mock. The company is fictional.']],
+  body:['A thirteen-week alternate reality game. Players are hired as remote data workers by Aurelia Infrastructure, a fictional multinational, and assigned to Project Kestrel, a data-centre campus in India. For ten to twenty minutes a week they do ordinary administrative work: checking records, correcting inconsistencies, answering stakeholder messages.',
+        'Over three months the work reveals what it has been doing. The records they have been tidying are the ones deciding land, water and community claims. The game asks what you do when the system you work for begins to conflict with what you believe is right, and studies what players actually do: when they start comparing notes, what discourages them, and what kinds of organising appear when nobody is told to organise.']}
+];
+const WORDS = 'trust,choice,branch,twine,dialogue,player,tree,silence,ending,system,listen,weight,intention,refusal,node,immersion,story,agency,return,option,loop,voice,flatten,recognition'.split(',');
+
+const $ = s => document.querySelector(s);
+const N = W.length, STEP = 360 / N, mod = (a, n) => ((a % n) + n) % n;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement, body = document.body;
+const stage = $('#stage'), ring = $('#ring');
+let f = 0, tf = 0, S = 260, front = -1, raf = 0, open = -1, view = 'home', hold = true;
+
+const thumb = w => w.thumb === 'eye' ? EYE
+  : w.thumb === 'type' ? '<span class="ty"><i>Narrative trust in choice-based games</i><small>Acta Ludologica 9 (1)</small></span>'
+  : `<img src="${w.card}" alt="" draggable="false" decoding="async">`;
+ring.innerHTML = W.map((w, i) => `<button class="card" data-i="${i}" aria-label="${w.full || w.t}, ${w.k}${w.st ? ', ' + w.st : ''}"><span class="th">${thumb(w)}</span><span class="lb"><span class="tt">${w.t}</span><span class="kd">${w.st || w.k}</span></span></button>`).join('');
+const cards = [...ring.children];
+
+let RX = 500, RZ = 400, LIFT = 220;
+function size() {
+  const vw = innerWidth, vh = innerHeight, ph = vw < 600;
+  S = ph ? Math.min(vw * .56, vh * .28) : Math.max(170, Math.min(268, vw * (vw < 900 ? .24 : .18), vh * .31));
+  RX = Math.max(vw * (ph ? .3 : .4), S * 1.3);
+  RZ = S * 1.7; LIFT = S * (ph ? 1.05 : .95);
+  root.style.setProperty('--s', S.toFixed(1) + 'px');
+  ring.style.top = (ph ? 60 : 63) + '%';
+  draw();
+}
+// each square sits on an ellipse: x from the sine, depth from the cosine; the far side rides higher and smaller
+function draw() {
+  const P = 1300;
+  for (let i = 0; i < N; i++) {
+    const th = (f - i) * STEP * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th), el = cards[i];
+    const z = RZ * (c - 1), k = P / (P - z), x = RX * sn * k, y = -LIFT * (1 - c) / 2;
+    el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${k.toFixed(4)}) perspective(800px) rotateY(${(34 * sn).toFixed(2)}deg)`;
+    el.style.zIndex = Math.round(500 + 400 * c);
+    el.style.setProperty('--fog', (.66 * (1 - ((1 + c) / 2) ** 1.4)).toFixed(3));
+  }
+  const fi = mod(Math.round(f), N);
+  if (fi !== front) setFront(fi);
+}
+let bgT, li = 0;
+const layers = [...document.querySelectorAll('.bgl')];
+function setFront(i) {
+  if (front > -1) cards[front].classList.remove('front');
+  front = i; cards[i].classList.add('front');
+  const w = W[i];
+  $('#capT').textContent = w.t;
+  $('#capK').textContent = w.k === 'ARG' ? 'alternate reality game' + (w.st ? ', ' + w.st : '') : w.k + (w.st ? ', ' + w.st : '') + ', ' + w.y;
+  if (hold) return;
+  clearTimeout(bgT); bgT = setTimeout(() => paint(i), reduce ? 0 : 140);
+}
+function paint(i) {
+  const w = W[i], el = layers[li ^ 1];
+  el.dataset.w = w.id;
+  el.className = 'bgl' + (w.cls === 'eyes' ? ' eyes' : '');
+  el.style.backgroundImage = w.bg ? `url(${w.bg})` : '';
+  el.style.backgroundColor = w.bgc || (w.cls ? '' : '#f3f2ee');
+  el.innerHTML = w.cls === 'words' ? '<div class="words">' + Array.from({length: 260}, (_, k) => (k * 7) % 11 === 3 ? '<i></i>' : `<span>${WORDS[(k * 5 + (k >> 3)) % WORDS.length]}</span>`).join('') + '</div>' : '';
+  requestAnimationFrame(() => { el.classList.add('on'); layers[li].classList.remove('on'); li ^= 1; });
+  body.dataset.tone = w.tone;
+}
+function tick() {
+  const d = tf - f;
+  f = Math.abs(d) < .0006 || reduce ? tf : f + d * .13;
+  draw();
+  raf = f !== tf ? requestAnimationFrame(tick) : 0;
+  if (!raf && hold) { hold = false; if (W[front].id !== layers[li].dataset.w) paint(front); }
+}
+const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+const turnTo = i => { let d = mod(i - Math.round(tf), N); if (d > N / 2) d -= N; tf = Math.round(tf) + d; go(); };
+const nudge = n => { tf = Math.round(tf) + n; go(); };
+
+// wheel / trackpad: scrolling down carries the ring from left to right
+let wt;
+addEventListener('wheel', e => {
+  if (view !== 'home' || open > -1) return;
+  e.preventDefault();
+  let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY;
+  if (e.deltaMode === 1) d *= 32;
+  tf += Math.max(-140, Math.min(140, d)) / 300; go();
+  clearTimeout(wt); wt = setTimeout(() => { tf = Math.round(tf); go(); }, 170);
+}, {passive: false});
+
+// drag / swipe
+let drag = null, moved = false;
+stage.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  drag = {x: e.clientX, y: e.clientY, f: tf, lx: e.clientX, ly: e.clientY, t: performance.now(), v: 0};
+  moved = false;
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, h = Math.abs(dx) >= Math.abs(dy);
+  if (!moved && Math.hypot(dx, dy) > 7) { moved = true; stage.classList.add('drag'); }
+  if (!moved) return;
+  const px = S * 1.2, now = performance.now();
+  tf = f = drag.f + (h ? dx : -dy) / px; draw();
+  const step = h ? e.clientX - drag.lx : -(e.clientY - drag.ly);
+  drag.v = .7 * drag.v + .3 * step / Math.max(8, now - drag.t);
+  drag.lx = e.clientX; drag.ly = e.clientY; drag.t = now;
+});
+const endDrag = () => {
+  if (!drag) return;
+  if (moved) { tf = Math.round(tf + Math.max(-2, Math.min(2, drag.v * 260 / (S * 1.2)))); go(); }
+  drag = null; stage.classList.remove('drag');
+};
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+ring.addEventListener('click', e => {
+  const c = e.target.closest('.card');
+  if (!c || moved) return;
+  const i = +c.dataset.i;
+  if (i === front && Math.abs(tf - f) < .35) location.hash = W[i].id; else turnTo(i);
+});
+ring.addEventListener('focusin', e => { const c = e.target.closest('.card'); if (c && !drag) turnTo(+c.dataset.i); });
+$('#prev').onclick = () => nudge(-1);
+$('#next').onclick = () => nudge(1);
+
+addEventListener('keydown', e => {
+  if (open > -1) { if (e.key === 'Escape') closePanel(); return; }
+  if (view !== 'home') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); nudge(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); nudge(-1); }
+  else if (e.key === 'Enter' && document.activeElement === body) location.hash = W[front].id;
+});
+
+// the eye on the Eyes card watches the pointer
+const eyeI = W.findIndex(w => w.thumb === 'eye'), iris = cards[eyeI].querySelector('.iris');
+let ep = 0;
+addEventListener('pointermove', e => {
+  if (ep) return;
+  ep = requestAnimationFrame(() => {
+    ep = 0;
+    const r = cards[eyeI].getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / 300);
+    iris.setAttribute('transform', `translate(${(dx / m * 30 * k).toFixed(1)} ${(dy / m * 16 * k).toFixed(1)})`);
+  });
+});
+
+// panel
+const panel = $('#panel'), scrim = $('#scrim');
+let lastFocus = null;
+function fill(i) {
+  const w = W[i];
+  $('#pK').textContent = (w.k === 'ARG' ? 'alternate reality game' : w.k) + (w.st ? ', ' + w.st : '');
+  $('#pT').textContent = w.full || w.t;
+  $('#pM').innerHTML = w.meta;
+  const g = w.gal || (w.card ? [[w.card, '']] : []);
+  $('#pG').innerHTML = g.length ? `<div class="gal${g.length > 1 ? ' many' : ''}" tabindex="0" aria-label="Images">${g.map(([s, a]) => `<img src="${s}" alt="${a.replace(/"/g, '&quot;')}" loading="lazy">`).join('')}</div><p class="gcap">${g.length > 1 ? g.length + ' images, swipe or scroll sideways. ' : ''}${g[0][1]}</p>` : (w.thumb === 'eye' ? `<div style="max-width:260px;margin:0 0 22px">${EYE.replace('id="ec"', 'id="ec2"').replace('url(#ec)', 'url(#ec2)')}</div>` : '');
+  $('#pB').innerHTML = w.body.map(p => `<p>${p}</p>`).join('') + (w.note ? `<p class="note">${w.note}</p>` : '');
+  $('#pL').innerHTML = (w.links || []).map(([l, u]) => `<li><a href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${l} &#8599;</a></li>`).join('');
+  const a = W[mod(i - 1, N)], b = W[mod(i + 1, N)];
+  $('#pPrev').textContent = '← ' + a.t; $('#pPrev').onclick = () => { location.hash = a.id; };
+  $('#pNext').textContent = b.t + ' →'; $('#pNext').onclick = () => { location.hash = b.id; };
+  const pg = $('#pG .gal');
+  if (pg) pg.onscroll = () => { const k = Math.round(pg.scrollLeft / (pg.firstElementChild.offsetWidth + 10)); const c = g[Math.min(k, g.length - 1)][1]; pg.nextElementSibling.textContent = (g.length > 1 ? `${k + 1} of ${g.length}. ` : '') + c; };
+  panel.scrollTop = 0;
+}
+function openPanel(i) {
+  if (open < 0) lastFocus = document.activeElement;
+  open = i; fill(i); turnTo(i);
+  panel.classList.add('on'); scrim.classList.add('on'); panel.setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('#close').focus({preventScroll: true}), 60);
+}
+function closePanel() { if (location.hash.slice(1) === W[open]?.id) location.hash = 'home'; else hidePanel(); }
+function hidePanel() {
+  if (open < 0) return;
+  open = -1; panel.classList.remove('on'); scrim.classList.remove('on'); panel.setAttribute('aria-hidden', 'true');
+  if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll: true});
+}
+$('#close').onclick = closePanel; scrim.onclick = closePanel;
+
+// copy buttons
+document.querySelectorAll('.copy').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = 'copied'; }
+  catch { b.textContent = 'select and copy'; }
+  setTimeout(() => b.textContent = 'copy', 1800);
+});
+
+// routing on the hash: #home, #about, #contact, #cv or a work's id
+function route() {
+  const h = location.hash.slice(1) || 'home', wi = W.findIndex(w => w.id === h);
+  view = ['about', 'contact', 'cv'].includes(h) ? h : 'home';
+  body.classList.toggle('home', view === 'home');
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'v-' + view));
+  document.querySelectorAll('.nav a').forEach(a => { if (a.dataset.v === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (wi > -1) openPanel(wi); else hidePanel();
+  document.title = wi > -1 ? (W[wi].full || W[wi].t).split(':')[0] + ' · Harshit Singh' : view === 'home' ? 'Harshit Singh' : view[0].toUpperCase() + view.slice(1) + ' · Harshit Singh';
+}
+addEventListener('hashchange', route);
+addEventListener('resize', size);
+
+size();
+const start = mod(W.findIndex(w => w.id === location.hash.slice(1)), N);
+if (W.some(w => w.id === location.hash.slice(1))) { f = tf = start; draw(); }
+else if (!reduce) { f = -1.6; tf = 0; draw(); go(); }
+route();
+paint(Math.round(tf) === tf ? mod(tf, N) : front);
+if (!raf) hold = false;
+// warm the backdrops once the page has settled
+setTimeout(() => W.forEach(w => { if (w.bg) { const im = new Image(); im.src = w.bg; } }), 1200);
+}
+</script>
+</body>
+</html>
